@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chấm Công Thông Minh</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .current-time {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            color: #6c757d;
+        }
+
+        .nav-tab.active {
+            background: white;
+            color: #4facfe;
+            border-bottom: 3px solid #4facfe;
+            font-weight: bold;
+        }
+
+        .tab-content {
+            padding: 20px;
+            min-height: 400px;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        .checkin-buttons {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .checkin-btn {
+            padding: 20px;
+            border: none;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .morning-btn {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            color: #d84315;
+        }
+
+        .afternoon-btn {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #7b1fa2;
+        }
+
+        .fullday-btn {
+            background: linear-gradient(135deg, #d299c2 0%, #fef9d7 100%);
+            color: #388e3c;
+        }
+
+        .makeup-btn {
+            background: linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%);
+            color: #1565c0;
+        }
+
+        .checkin-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .status-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #4facfe;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .history-item {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .history-date {
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .history-type {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .type-morning {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .type-afternoon {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .type-fullday {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .type-makeup {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .delete-btn {
+            background: #ff5722;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #51cf66 0%, #40c057 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .close {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .icon {
+            font-size: 20px;
+            margin-right: 8px;
+        }
+
+        .makeup-indicator {
+            background: #ffeb3b;
+            color: #f57f17;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            margin-left: 5px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                margin: 0;
+                border-radius: 0;
+            }
+            
+            .tab-content {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📱 Chấm Công Thông Minh</h1>
+            <div class="current-time" id="currentTime"></div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('checkin')">
+                <span class="icon">🕐</span>Chấm Công
+            </button>
+            <button class="nav-tab" onclick="switchTab('stats')">
+                <span class="icon">📊</span>Thống Kê
+            </button>
+            <button class="nav-tab" onclick="switchTab('settings')">
+                <span class="icon">⚙️</span>Cài Đặt
+            </button>
+        </div>
+
+        <!-- Tab Chấm Công -->
+        <div class="tab-content">
+            <div id="checkin" class="tab-pane active">
+                <div class="status-card">
+                    <h3>📅 Hôm nay: <span id="todayDate"></span></h3>
+                    <p id="todayStatus">Chưa chấm công</p>
+                </div>
+
+                <div class="checkin-buttons">
+                    <button class="checkin-btn morning-btn" onclick="checkIn('morning')">
+                        <span class="icon">🌅</span>Chấm Công Sáng
+                    </button>
+                    <button class="checkin-btn afternoon-btn" onclick="checkIn('afternoon')">
+                        <span class="icon">🌇</span>Chấm Công Chiều
+                    </button>
+                    <button class="checkin-btn fullday-btn" onclick="checkIn('fullday')">
+                        <span class="icon">🌞</span>Chấm Công Cả Ngày
+                    </button>
+                </div>
+
+                <div class="form-group">
+                    <label for="makeupDate">📝 Chấm Bù Công:</label>
+                    <input type="date" id="makeupDate" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="makeupType">Loại công:</label>
+                    <select id="makeupType" class="form-control">
+                        <option value="morning">Buổi sáng</option>
+                        <option value="afternoon">Buổi chiều</option>
+                        <option value="fullday">Cả ngày</option>
+                    </select>
+                </div>
+                <button class="makeup-btn checkin-btn" onclick="makeupCheckIn()">
+                    <span class="icon">🔄</span>Chấm Bù Công
+                </button>
+
+                <div id="alertContainer"></div>
+            </div>
+
+            <!-- Tab Thống Kê -->
+            <div id="stats" class="tab-pane">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalDays">0</div>
+                        <div class="stat-label">Tổng ngày làm</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalMorning">0</div>
+                        <div class="stat-label">Tổng buổi sáng</div>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalAfternoon">0</div>
+                        <div class="stat-label">Tổng buổi chiều</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalSalary" style="color: #28a745;">0₫</div>
+                        <div class="stat-label">Tổng lương tích lũy</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="salaryPerSession">💰 Lương theo buổi (VNĐ):</label>
+                    <input type="number" id="salaryPerSession" class="form-control" placeholder="Nhập lương theo buổi" value="150000">
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-number" id="totalSalary" style="color: #28a745;">0₫</div>
+                    <div class="stat-label">Tổng lương tích lũy</div>
+                </div>
+
+                <button class="btn-success" onclick="showExportPreview()">
+                    <span class="icon">📄</span>Xuất File Word
+                </button>
+
+                <h3 style="margin: 20px 0 15px 0;">📋 Lịch Sử Chấm Công</h3>
+                <div id="historyList"></div>
+            </div>
+
+            <!-- Tab Cài Đặt -->
+            <div id="settings" class="tab-pane">
+                <div class="form-group">
+                    <label for="viewDate">📅 Chọn ngày xem:</label>
+                    <input type="date" id="viewDate" class="form-control">
+                </div>
+                <button class="btn-primary" onclick="filterByDate()">
+                    <span class="icon">🔍</span>Xem Chi Tiết Ngày
+                </button>
+
+                <div id="dateDetailResult" style="margin-top: 15px;"></div>
+
+                <button class="btn-danger" onclick="showPasswordModal('reset')">
+                    <span class="icon">🔄</span>Reset Toàn Bộ Dữ Liệu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal xem trước file xuất -->
+    <div id="exportModal" class="modal">
+        <div class="modal-content" style="max-width: 500px; height: 70vh; overflow-y: auto;">
+            <span class="close" onclick="closeExportModal()">&times;</span>
+            <h3>📄 Xem Trước Báo Cáo</h3>
+            <div id="exportPreview" style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin: 15px 0; white-space: pre-line; font-family: monospace; font-size: 12px;"></div>
+            <button class="btn-success" onclick="confirmExport()">
+                <span class="icon">⬇️</span>Xác Nhận Tải Về
+            </button>
+            <button class="btn-danger" onclick="closeExportModal()">Hủy</button>
+        </div>
+    </div>
+
+    <!-- Modal nhập mật khẩu -->
+    <div id="passwordModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closePasswordModal()">&times;</span>
+            <h3>🔒 Xác Nhận Mật Khẩu</h3>
+            <div class="form-group">
+                <label for="passwordInput">Nhập mật khẩu để xác nhận:</label>
+                <input type="password" id="passwordInput" class="form-control" placeholder="Nhập mật khẩu">
+            </div>
+            <button class="btn-primary" onclick="verifyPassword()">Xác Nhận</button>
+            <button class="btn-danger" onclick="closePasswordModal()">Hủy</button>
+        </div>
+    </div>
+
+    <script>
+        let currentAction = '';
+        const PASSWORD = 'linh123';
+        
+        // Load data from localStorage
+        function loadData() {
+            const saved = localStorage.getItem('timecardData');
+            return saved ? JSON.parse(saved) : {
+                records: [],
+                salaryPerSession: 150000
+            };
+        }
+
+        // Save data to localStorage
+        function saveData(data) {
+            localStorage.setItem('timecardData', JSON.stringify(data));
+        }
+
+        let data = loadData();
+
+        // Update current time
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleString('vi-VN', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('currentTime').textContent = timeString;
+        }
+
+        // Initialize app
+        function init() {
+            updateTime();
+            setInterval(updateTime, 1000);
+            updateTodayStatus();
+            updateStats();
+            updateHistory();
+            
+            // Set today's date for today display
+            const today = new Date();
+            document.getElementById('todayDate').textContent = today.toLocaleDateString('vi-VN');
+            
+            // Load saved salary
+            document.getElementById('salaryPerSession').value = data.salaryPerSession;
+            document.getElementById('salaryPerSession').addEventListener('input', function() {
+                data.salaryPerSession = parseInt(this.value) || 0;
+                saveData(data);
+                updateStats();
+            });
+        }
+
+        // Switch tabs
+        function switchTab(tabName) {
+            // Remove active class from all tabs and panes
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+            
+            // Add active class to selected tab and pane
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+            
+            if (tabName === 'stats') {
+                updateStats();
+                updateHistory();
+            }
+        }
+
+        // Check if already checked in today
+        function getTodayRecord() {
+            const today = new Date().toISOString().split('T')[0];
+            return data.records.find(record => record.date === today);
+        }
+
+        // Update today's status
+        function updateTodayStatus() {
+            const todayRecord = getTodayRecord();
+            const statusElement = document.getElementById('todayStatus');
+            
+            if (todayRecord) {
+                let statusText = '';
+                if (todayRecord.type === 'morning') statusText = '✅ Đã chấm công sáng';
+                else if (todayRecord.type === 'afternoon') statusText = '✅ Đã chấm công chiều';
+                else if (todayRecord.type === 'fullday') statusText = '✅ Đã chấm công cả ngày';
+                
+                if (todayRecord.isMakeup) statusText += ' (Chấm bù)';
+                statusElement.textContent = statusText;
+            } else {
+                statusElement.textContent = 'Chưa chấm công';
+            }
+        }
+
+        // Check in function
+        function checkIn(type) {
+            const today = new Date().toISOString().split('T')[0];
+            const existingRecord = getTodayRecord();
+            
+            if (existingRecord) {
+                showAlert('⚠️ Hôm nay bạn đã chấm công rồi!', 'warning');
+                return;
+            }
+
+            const record = {
+                date: today,
+                type: type,
+                timestamp: new Date().toLocaleString('vi-VN'),
+                isMakeup: false
+            };
+
+            data.records.push(record);
+            saveData(data);
+            
+            let message = '';
+            if (type === 'morning') message = '🌅 Chấm công sáng thành công!';
+            else if (type === 'afternoon') message = '🌇 Chấm công chiều thành công!';
+            else if (type === 'fullday') message = '🌞 Chấm công cả ngày thành công!';
+            
+            showAlert(message, 'success');
+            updateTodayStatus();
+            updateStats();
+        }
+
+        // Makeup check in
+        function makeupCheckIn() {
+            const date = document.getElementById('makeupDate').value;
+            const type = document.getElementById('makeupType').value;
+            
+            if (!date) {
+                showAlert('❌ Vui lòng chọn ngày chấm bù!', 'danger');
+                return;
+            }
+
+            const existingRecord = data.records.find(record => record.date === date);
+            if (existingRecord) {
+                showAlert('⚠️ Ngày này đã có dữ liệu chấm công!', 'warning');
+                return;
+            }
+
+            const record = {
+                date: date,
+                type: type,
+                timestamp: new Date().toLocaleString('vi-VN'),
+                isMakeup: true
+            };
+
+            data.records.push(record);
+            saveData(data);
+            
+            showAlert('🔄 Chấm bù công thành công!', 'success');
+            document.getElementById('makeupDate').value = '';
+            updateStats();
+            updateHistory();
+        }
+
+        // Show alert
+        function showAlert(message, type) {
+            const container = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            
+            container.innerHTML = '';
+            container.appendChild(alert);
+            
+            setTimeout(() => {
+                alert.remove();
+            }, 3000);
+        }
+
+        // Update statistics
+        function updateStats() {
+            // Tính tổng ngày làm (chỉ tính fullday)
+            const totalDays = data.records.filter(r => r.type === 'fullday').length;
+            
+            // Tính buổi sáng (chỉ morning, không bao gồm fullday)
+            const totalMorning = data.records.filter(r => r.type === 'morning').length;
+            
+            // Tính buổi chiều (chỉ afternoon, không bao gồm fullday)
+            const totalAfternoon = data.records.filter(r => r.type === 'afternoon').length;
+            
+            // Tính tổng buổi làm (fullday * 2 + morning + afternoon)
+            const totalSessions = (totalDays * 2) + totalMorning + totalAfternoon;
+            
+            // Tính lương theo tổng buổi làm
+            const totalSalary = totalSessions * data.salaryPerSession;
+            
+            document.getElementById('totalDays').textContent = totalDays;
+            document.getElementById('totalMorning').textContent = totalMorning;
+            document.getElementById('totalAfternoon').textContent = totalAfternoon;
+            document.getElementById('totalSalary').textContent = totalSalary.toLocaleString('vi-VN') + '₫';
+        }
+
+        // Update history
+        function updateHistory() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+            
+            const sortedRecords = [...data.records].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            sortedRecords.forEach(record => {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                
+                const dateStr = new Date(record.date).toLocaleDateString('vi-VN');
+                let typeText = '';
+                let typeClass = '';
+                
+                if (record.type === 'morning') {
+                    typeText = 'Sáng';
+                    typeClass = 'type-morning';
+                } else if (record.type === 'afternoon') {
+                    typeText = 'Chiều';
+                    typeClass = 'type-afternoon';
+                } else if (record.type === 'fullday') {
+                    typeText = 'Cả ngày';
+                    typeClass = 'type-fullday';
+                }
+                
+                item.innerHTML = `
+                    <div>
+                        <div class="history-date">${dateStr}</div>
+                        <small>${record.timestamp}</small>
+                    </div>
+                    <div>
+                        <span class="history-type ${typeClass}">${typeText}</span>
+                        ${record.isMakeup ? '<span class="makeup-indicator">Chấm bù</span>' : ''}
+                    </div>
+                    <button class="delete-btn" onclick="showPasswordModal('deleteRecord', '${record.date}')">🗑️</button>
+                `;
+                
+                historyList.appendChild(item);
+            });
+        }
+
+        // Filter by date
+        function filterByDate() {
+            const selectedDate = document.getElementById('viewDate').value;
+            const resultDiv = document.getElementById('dateDetailResult');
+            
+            if (!selectedDate) {
+                showAlert('❌ Vui lòng chọn ngày cần xem!', 'danger');
+                resultDiv.innerHTML = '';
+                return;
+            }
+            
+            const record = data.records.find(r => r.date === selectedDate);
+            
+            if (record) {
+                const dateStr = new Date(record.date).toLocaleDateString('vi-VN');
+                let typeText = '';
+                let typeClass = '';
+                
+                if (record.type === 'morning') {
+                    typeText = 'Buổi sáng';
+                    typeClass = 'type-morning';
+                } else if (record.type === 'afternoon') {
+                    typeText = 'Buổi chiều';
+                    typeClass = 'type-afternoon';
+                } else if (record.type === 'fullday') {
+                    typeText = 'Cả ngày';
+                    typeClass = 'type-fullday';
+                }
+                
+                resultDiv.innerHTML = `
+                    <div class="history-item">
+                        <div>
+                            <div class="history-date">${dateStr}</div>
+                            <small>${record.timestamp}</small>
+                        </div>
+                        <div>
+                            <span class="history-type ${typeClass}">${typeText}</span>
+                            ${record.isMakeup ? '<span class="makeup-indicator">Chấm bù</span>' : ''}
+                        </div>
+                        <button class="delete-btn" onclick="showPasswordModal('deleteRecord', '${record.date}')">🗑️</button>
+                    </div>
+                `;
+            } else {
+                resultDiv.innerHTML = `
+                    <div class="alert alert-warning">
+                        📅 Ngày ${new Date(selectedDate).toLocaleDateString('vi-VN')} chưa có dữ liệu chấm công!
+                    </div>
+                `;
+            }
+        }
+
+        // Show export preview
+        function showExportPreview() {
+            const totalDays = data.records.filter(r => r.type === 'fullday').length;
+            const totalMorning = data.records.filter(r => r.type === 'morning').length;
+            const totalAfternoon = data.records.filter(r => r.type === 'afternoon').length;
+            const totalSessions = (totalDays * 2) + totalMorning + totalAfternoon;
+            const totalSalary = totalSessions * data.salaryPerSession;
+            
+            let content = `BÁO CÁO CHẤM CÔNG
+================================================
+Ngày xuất báo cáo: ${new Date().toLocaleDateString('vi-VN')}
+================================================
+
+                                     THỐNG KÊ TỔNG QUAN
+--------------------------------------------------------------
+Tổng số ngày làm việc: ${totalDays} ngày
+Tổng số buổi sáng: ${totalMorning} buổi
+Tổng số buổi chiều: ${totalAfternoon} buổi
+Tổng lương: ${totalSalary.toLocaleString('vi-VN')}₫
+
+                                BẢNG CHI TIẾT CHẤM CÔNG
+--------------------------------------------------------------
+`;
+
+            const sortedRecords = [...data.records].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            sortedRecords.forEach(record => {
+                const dateStr = new Date(record.date).toLocaleDateString('vi-VN');
+                let typeText = '';
+                
+                if (record.type === 'morning') typeText = 'Buổi sáng';
+                else if (record.type === 'afternoon') typeText = 'Buổi chiều';
+                else if (record.type === 'fullday') typeText = 'Cả ngày';
+                
+                content += `${dateStr} - ${typeText}`;
+                if (record.isMakeup) content += ' (-)';
+                content += ` \n`;
+            });
+            
+            document.getElementById('exportPreview').textContent = content;
+            document.getElementById('exportModal').style.display = 'block';
+        }
+
+        // Close export modal
+        function closeExportModal() {
+            document.getElementById('exportModal').style.display = 'none';
+        }
+
+        // Confirm export
+        function confirmExport() {
+            const content = document.getElementById('exportPreview').textContent;
+            
+            // Create and download file
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Bao_cao_cham_cong_${new Date().toISOString().split('T')[0]}.dox`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            closeExportModal();
+            showAlert('📄 Đã xuất file báo cáo thành công!', 'success');
+        }
+
+        // Show password modal
+        function showPasswordModal(action, recordDate = '') {
+            currentAction = action;
+            if (recordDate) currentAction += '|' + recordDate;
+            document.getElementById('passwordModal').style.display = 'block';
+            document.getElementById('passwordInput').value = '';
+        }
+
+        // Close password modal
+        function closePasswordModal() {
+            document.getElementById('passwordModal').style.display = 'none';
+            currentAction = '';
+        }
+
+        // Verify password
+        function verifyPassword() {
+            const inputPassword = document.getElementById('passwordInput').value;
+            
+            if (inputPassword !== PASSWORD) {
+                showAlert('❌ Mật khẩu không đúng!', 'danger');
+                return;
+            }
+            
+            const [action, recordDate] = currentAction.split('|');
+            
+            if (action === 'reset') {
+                data.records = [];
+                saveData(data);
+                showAlert('✅ Đã reset toàn bộ dữ liệu!', 'success');
+                updateTodayStatus();
+                updateStats();
+                updateHistory();
+            } else if (action === 'deleteRecord') {
+                data.records = data.records.filter(record => record.date !== recordDate);
+                saveData(data);
+                showAlert('✅ Đã xóa bản ghi!', 'success');
+                updateTodayStatus();
+                updateStats();
+                updateHistory();
+            }
+            
+            closePasswordModal();
+        }
+
+        // Export to Word
+        function exportToWord() {
+            // This function is no longer used, replaced by showExportPreview()
+        }
+
+        // Event listeners for modal
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closePasswordModal();
+            }
+        });
+
+        // Initialize app when page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
